@@ -121,6 +121,10 @@ function parseVpass(lines) {
   for (const line of lines) {
     const cols = splitCsvLine(line);
     const date = toDate(cols[0]);
+    // 店名のカンマは "..." で囲まれていないので、列が増える。金額の列が数字になるまで店名につなげる
+    while (date && cols.length > 7 && !Number.isFinite(toAmount(cols[2]))) {
+      cols.splice(1, 2, `${cols[1]}, ${cols[2]}`);
+    }
     const amount = toAmount(cols[2]);
     if (!date || !amount) continue;
 
