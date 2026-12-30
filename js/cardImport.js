@@ -98,7 +98,7 @@ export function parseCardCsv(text) {
       importKey: `${base}|${count}`,
       charge: isCharge(r.name),
       // 最初はチェックを外しておく理由（なければ null）
-      skipReason: r.carried ? 'carried' : null
+      skipReason: r.carried ? 'carried' : r.changed ? 'changed' : null
     };
   });
 
@@ -168,6 +168,8 @@ function parseRakuten(lines) {
       installments: plan ? Number(plan[1]) : 1,
       // 新規サイン（*）がない行は、前の月までの明細の続き（分割の2回目以降など）
       carried: tidy(cols[10] || '') !== '*',
+      // 後から分割・リボに変えた行は、前の月の明細に1回払いとしてすでに出ている
+      changed: /(分割|リボ)変更/.test(tidy(cols[3] || '')),
       note: ''
     });
   }

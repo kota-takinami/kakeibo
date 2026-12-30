@@ -447,6 +447,7 @@ function statusLabel(row) {
   if (row.duplicate === 'imported') return ' ・ 取り込み済み';
   if (row.duplicate === 'manual') return ' ・ 手入力あり';
   if (row.skipReason === 'carried') return ' ・ 前の月からの分割';
+  if (row.skipReason === 'changed') return ' ・ 後から分割に変更';
   if (row.charge && row.category === INVEST_CATEGORY) return ' ・ チャージ（投資）';
   return '';
 }
@@ -520,6 +521,8 @@ export function importCardStatement(buffer, onDone) {
       if (imported) notes.push(`取り込み済み ${imported}件`);
       if (manual) notes.push(`手入力と重複していそうな ${manual}件`);
       if (carried) notes.push(`前の月からの分割払い ${carried}件`);
+      const changed = rows.filter(r => !r.duplicate && r.skipReason === 'changed').length;
+      if (changed) notes.push(`後から分割に変えた支払い ${changed}件`);
       sheet.querySelector('#duplicate-note').textContent = notes.length
         ? `⚠ ${notes.join('、')}はチェックを外しています。`
         : '';
